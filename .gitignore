@@ -1,0 +1,93 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+*.env
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Uploaded documents and generated data
+backend/uploads/
+backend/backups/
+
+# Backend generated data
+backend/venv/
+backend/chroma_db/
+backend/.pytest_cache/
+backend/__pycache__/
+backend/_backups/
+backend/uploads/
+
+# Local project backup
+.gitignore.phase15-backup
+
+test_documents/
+
+.gitignore.phase15-backup
+
+verify_phase35_audit.py
+
+# Local database maintenance and phase-specific test scripts
+/backend/add_vendor_id_to_audit_logs.py
+/backend/persist_legacy_validation.py
+/backend/verify_phase34.py
+/backend/verify_phase35_audit.py
+/backend/test_phase34_data.py
+/backend/test_phase35_data.py
+
+# Test-file backups
+/backend/tests/*.phase7_backup
+/backend/tests/*.phase8_backup
+
+# Local database diagnostics and test-data utilities
+/backend/compare_legacy_invoice_numbers.py
+/backend/dry_run_legacy_validation.py
+/backend/generate_test_invoice.py
+/backend/inspect_duplicate_groups.py
+/backend/inspect_invoice_ocr.py
+/backend/inspect_legacy_audit_history.py
+/backend/inspect_legacy_invoices.py
+/backend/inspect_legacy_line_items.py
+/backend/inspect_legacy_review_status.py
+
+# Database-connected diagnostic tests
+/backend/test_vendor_risk_agent.py
+
+# Local source-code backup files
+*.bak
+*.backup
+*.backup-*
+*.phase*-backup
+*.phase*_backup
+
+# Empty test dependency file
+/backend/tests/requirements.txt
+
+# Local MinIO container configuration
+/backend/docker-compose.yml

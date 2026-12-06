@@ -1,0 +1,51 @@
+﻿services:
+  backend:
+    image: invoice-agent-backend:phase15
+    container_name: invoice-agent-backend
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env
+      - ./backend/.env.docker
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - invoice_chroma_data:/app/chroma_db
+      - invoice_uploads:/app/uploads
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      start_period: 45s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+
+    container_name: invoice-agent-frontend
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  invoice_chroma_data:
+  invoice_uploads:

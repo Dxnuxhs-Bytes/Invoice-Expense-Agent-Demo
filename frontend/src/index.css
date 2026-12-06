@@ -1,0 +1,91 @@
+
+@import "tailwindcss";
+
+:root {
+  /* Brand Colors */
+  --color-ivory: #F8F5EC;
+  --color-ivory-light: #FFFEFA;
+  --color-ivory-dark: #EDE7D8;
+
+  --color-gold: #C6A15B;
+  --color-gold-light: #DCC28C;
+  --color-gold-dark: #A9823F;
+
+  --color-navy: #14243A;
+  --color-navy-light: #203650;
+  --color-navy-dark: #0B1728;
+
+  /* Backgrounds */
+  --background: var(--color-ivory);
+  --surface: var(--color-ivory-light);
+  --surface-secondary: var(--color-ivory-dark);
+
+  /* Text */
+  --text-primary: var(--color-navy);
+  --text-secondary: #596477;
+  --text-light: var(--color-ivory-light);
+
+  /* UI Elements */
+  --primary: var(--color-navy);
+  --primary-hover: var(--color-navy-light);
+
+  --accent: var(--color-gold);
+  --accent-hover: var(--color-gold-dark);
+
+  --border: #DED6C5;
+  --focus-ring: var(--color-gold);
+
+  /* Typography */
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: var(--text-primary);
+  background: var(--background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Selection */
+::selection {
+  background: var(--color-gold);
+  color: var(--color-navy);
+}
+
+/* Focus Accessibility */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
