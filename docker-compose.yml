@@ -1,4 +1,4 @@
-﻿services:
+services:
   backend:
     image: invoice-agent-backend:phase15
     container_name: invoice-agent-backend
@@ -34,7 +34,7 @@
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: /api
+        VITE_API_BASE_URL: /
 
     container_name: invoice-agent-frontend
     restart: unless-stopped

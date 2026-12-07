@@ -1,4 +1,4 @@
-﻿# Invoice-Expense-Agent — Deployment Guide
+# Invoice-Expense-Agent — Deployment Guide
 
 ## Architecture
 
@@ -16,8 +16,8 @@ PostgreSQL, MinIO, and Ollama are existing external services. Docker Compose doe
 
 - Docker Desktop running.
 - Existing PostgreSQL service and invoice_agent database.
-- Existing MinIO container and invoice-documents bucket.
-- Ollama running with qwen2.5:1.5b available.
+- Existing MinIO container, invoice-documents bucket, and restricted application credentials.
+- Ollama running with qwen2.5:1.5b and nomic-embed-text available.
 - Private backend environment files: backend/.env and backend/.env.docker.
 
 Never commit environment files, passwords, tokens, or other secrets to Git.
@@ -26,13 +26,14 @@ Never commit environment files, passwords, tokens, or other secrets to Git.
 
 From the project root, run:
 
-    docker compose up -d
+    docker build -t invoice-agent-backend:phase15 .\backend
+    docker compose up -d --build
 
 Check container status:
 
     docker compose ps
 
-Both backend and frontend should report healthy.
+Both backend and frontend containers should report healthy. PostgreSQL, MinIO, and Ollama are external services and must be verified separately.
 
 ## Verify deployment
 
