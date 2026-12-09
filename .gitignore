@@ -91,3 +91,8 @@ verify_phase35_audit.py
 
 # Local MinIO container configuration
 /backend/docker-compose.yml
+
+# Timestamped local backup files and directories
+*.pre-*
+*.phase*-backup-*
+.public-demo-backup-*/

@@ -4,6 +4,12 @@ services:
     container_name: invoice-agent-backend
     restart: unless-stopped
 
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
     env_file:
       - ./backend/.env
       - ./backend/.env.docker
@@ -39,8 +45,14 @@ services:
     container_name: invoice-agent-frontend
     restart: unless-stopped
 
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
 
     depends_on:
       backend:

@@ -1,0 +1,39 @@
+﻿FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN groupadd --system appuser \
+    && useradd --system --gid appuser --uid 10001 appuser
+
+COPY requirements-demo.txt ./requirements-demo.txt
+
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements-demo.txt
+
+# Copy only the modules required by the public demo.
+COPY app/core/config.py app/core/security.py app/core/dependencies.py ./app/core/
+COPY app/database/connection.py ./app/database/
+
+COPY app/models/__init__.py ./app/models/
+COPY app/models/audit_log.py app/models/invoice.py app/models/invoice_escalation.py ./app/models/
+COPY app/models/invoice_line_item.py app/models/user.py app/models/vendor.py ./app/models/
+
+COPY app/ml/vendor_risk_analyzer.py app/ml/invoice_anomaly_detector.py app/ml/risk_scoring_engine.py ./app/ml/
+
+COPY app/schemas/auth.py ./app/schemas/
+COPY demo_app/ ./demo_app/
+
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+CMD ["uvicorn", "demo_app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
