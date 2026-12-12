@@ -1,6 +1,6 @@
 ﻿from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 
 class Settings(BaseSettings):
     APP_NAME: str = "Invoice Expense Processing Agent"
@@ -50,8 +50,8 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
 
     # RAG and Ollama configuration
-    OLLAMA_BASE_URL: str = "http://localhost:11434"
-    OLLAMA_CHAT_MODEL: str = "qwen2.5:1.5b"
+    OLLAMA_BASE_URL: str = Field(default="http://localhost:11434", validation_alias=AliasChoices("OLLAMA_BASE_URL", "OLLAMA_URL"))
+    OLLAMA_CHAT_MODEL: str = Field(default="qwen2.5:1.5b", validation_alias=AliasChoices("OLLAMA_CHAT_MODEL", "OLLAMA_MODEL"))
     OLLAMA_EMBEDDING_MODEL: str = "nomic-embed-text"
 
     # ChromaDB configuration

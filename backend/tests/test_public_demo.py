@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 # Configure the public demo before importing its application.
 os.environ["DEMO_MODE"] = "true"
 os.environ["DEMO_DATABASE_URL"] = (
-    "postgresql+psycopg://demo:demo@demo-db.example.invalid:5432/demo"
+    "postgresql+psycopg://demo:demo@invoice-demo-test.neon.tech:5432/invoice_agent_demo"
 )
+os.environ["DEMO_DATABASE_ALLOWED_HOST"] = "invoice-demo-test.neon.tech"
+os.environ["DEMO_FRONTEND_ALLOWED_HOST"] = "demo.example.com"
 os.environ["DEMO_JWT_SECRET_KEY"] = (
     "temporary-test-only-secret-key-32chars-minimum"
 )

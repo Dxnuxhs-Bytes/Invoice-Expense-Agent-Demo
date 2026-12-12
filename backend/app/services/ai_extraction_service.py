@@ -1,30 +1,16 @@
-import os
 import re
 import json
 from decimal import Decimal
 from datetime import date
-from pathlib import Path
 from typing import Optional
 
 import requests
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ConfigDict
 
+from app.core.config import settings
 
-# Load environment variables from backend/.env
-ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
-load_dotenv(ENV_FILE)
-
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434/api/chat"
-)
-
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL",
-    "qwen2.5:1.5b"
-)
-
+OLLAMA_URL = f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/chat"
+OLLAMA_MODEL = settings.OLLAMA_CHAT_MODEL
 
 class ExtractionConfidence(BaseModel):
     model_config = ConfigDict(extra="ignore")

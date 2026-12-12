@@ -141,6 +141,36 @@ def check_database_is_empty():
         )
 
 
+def create_schema_only():
+    """Create and verify application tables without inserting any records."""
+
+    check_database_is_empty()
+
+    expected_tables = set(Base.metadata.tables.keys())
+
+    if len(expected_tables) != 7:
+        raise RuntimeError(
+            f"Expected exactly 7 application tables, found {len(expected_tables)}."
+        )
+
+    Base.metadata.create_all(bind=engine)
+
+    with engine.connect() as connection:
+        actual_tables = set(inspect(connection).get_table_names())
+
+    if actual_tables != expected_tables:
+        raise RuntimeError(
+            "Schema verification failed. "
+            f"Expected: {sorted(expected_tables)}; "
+            f"found: {sorted(actual_tables)}."
+        )
+
+    print("Schema-only operation completed successfully.")
+    print("Tables created and verified:")
+    for table_name in sorted(actual_tables):
+        print(f"  - {table_name}")
+    print("Data inserted: 0")
+
 def build_invoice_amounts(total):
     total = Decimal(total)
     subtotal = (total / Decimal("1.18")).quantize(Decimal("0.01"))
@@ -155,8 +185,45 @@ def build_invoice_amounts(total):
     ]
 
 
+def check_database_ready_for_seed():
+    """Accept only a pristine database or the exact empty application schema."""
+
+    expected_tables = set(Base.metadata.tables.keys())
+
+    if len(expected_tables) != 7:
+        raise RuntimeError(
+            f"Expected exactly 7 application tables, found {len(expected_tables)}."
+        )
+
+    with engine.connect() as connection:
+        inspector = inspect(connection)
+        existing_tables = set(inspector.get_table_names())
+
+        if not existing_tables:
+            return
+
+        if existing_tables != expected_tables:
+            raise RuntimeError(
+                "Refusing to seed an unexpected database schema. "
+                f"Expected: {sorted(expected_tables)}; "
+                f"found: {sorted(existing_tables)}."
+            )
+
+        for table_name in sorted(expected_tables):
+            table = Base.metadata.tables[table_name]
+            row_count = connection.execute(
+                select(func.count()).select_from(table)
+            ).scalar_one()
+
+            if row_count != 0:
+                raise RuntimeError(
+                    f"Refusing to seed: table '{table_name}' "
+                    f"already contains {row_count} record(s)."
+                )
+
+
 def seed_database():
-    check_database_is_empty()
+    check_database_ready_for_seed()
 
     # Create missing application tables in the dedicated demo database.
     Base.metadata.create_all(bind=engine)
@@ -340,12 +407,27 @@ def main():
     parser = argparse.ArgumentParser(
         description="Seed the dedicated synthetic public demo database."
     )
-    parser.add_argument(
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument(
         "--execute",
         action="store_true",
-        help="Actually create tables and insert synthetic demo records.",
+        help="Create tables and insert synthetic demo records.",
+    )
+    operation.add_argument(
+        "--schema-only",
+        action="store_true",
+        help="Create and verify tables without inserting records.",
     )
     args = parser.parse_args()
+
+    if args.schema_only:
+        if __import__("os").environ.get("DEMO_SCHEMA_CONFIRM") != "CREATE_DEMO_SCHEMA":
+            raise RuntimeError(
+                "Schema creation blocked. Set DEMO_SCHEMA_CONFIRM="
+                "CREATE_DEMO_SCHEMA only after reviewing and approving the target database."
+            )
+        create_schema_only()
+        return
 
     if not args.execute:
         print("DRY RUN: no database connection or changes were made.")

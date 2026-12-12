@@ -1,11 +1,12 @@
 ﻿import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import {
   Eye,
   EyeOff,
   LockKeyhole,
   Mail,
   ReceiptText,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -157,6 +158,26 @@ export default function Login() {
               {submitting ? "Signing in..." : "Sign in to InvoiceAI"}
             </button>
           </form>
+
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#DED6C5]" />
+            <span className="text-xs font-medium uppercase tracking-wider text-[#929AA6]">
+              or
+            </span>
+            <div className="h-px flex-1 bg-[#DED6C5]" />
+          </div>
+
+          <Link
+            to="/demo"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6A15B] bg-[#F8F5EC] px-5 py-3.5 text-sm font-semibold text-[#14243A] transition hover:bg-[#F1E9D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A15B]"
+          >
+            Explore Public Demo
+            <ExternalLink size={16} />
+          </Link>
+
+          <p className="mt-3 text-center text-xs text-[#929AA6]">
+            Read-only access · Synthetic sample data · No sign-in required
+          </p>
 
           <div className="mt-7 border-t border-[#DED6C5] pt-5 text-center">
             <p className="text-xs text-[#929AA6]">

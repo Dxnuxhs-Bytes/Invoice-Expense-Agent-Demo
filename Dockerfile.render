@@ -1,0 +1,67 @@
+FROM node:26-alpine AS frontend-build
+
+WORKDIR /frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+
+ARG VITE_API_BASE_URL=/
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+RUN npm run build
+
+
+FROM python:3.14-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PORT=10000
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        nginx \
+        gettext-base \
+        bash \
+        util-linux \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /etc/nginx/sites-enabled/default \
+    && groupadd --system appuser \
+    && useradd --system --gid appuser --uid 10001 appuser \
+    && mkdir -p /app
+
+WORKDIR /app
+
+COPY backend/requirements-demo.txt ./requirements-demo.txt
+
+RUN python -m pip install --no-cache-dir -r requirements-demo.txt
+
+COPY backend/app/core/config.py backend/app/core/security.py backend/app/core/dependencies.py ./app/core/
+COPY backend/app/database/connection.py ./app/database/
+
+COPY backend/app/models/__init__.py backend/app/models/audit_log.py backend/app/models/invoice.py backend/app/models/invoice_escalation.py ./app/models/
+COPY backend/app/models/invoice_line_item.py backend/app/models/user.py backend/app/models/vendor.py ./app/models/
+
+COPY backend/app/ml/vendor_risk_analyzer.py backend/app/ml/invoice_anomaly_detector.py backend/app/ml/risk_scoring_engine.py ./app/ml/
+
+COPY backend/app/schemas/auth.py ./app/schemas/
+COPY backend/demo_app/ ./demo_app/
+
+COPY --from=frontend-build /frontend/dist/ /usr/share/nginx/html/
+
+COPY render-nginx.conf.template /etc/nginx/render-nginx.conf.template
+COPY render-entrypoint.sh /usr/local/bin/render-entrypoint.sh
+COPY render-healthcheck.py /app/render-healthcheck.py
+
+RUN chmod 755 /usr/local/bin/render-entrypoint.sh \
+    && chown -R appuser:appuser /app
+
+EXPOSE 10000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["python", "/app/render-healthcheck.py"]
+
+CMD ["/usr/local/bin/render-entrypoint.sh"]
