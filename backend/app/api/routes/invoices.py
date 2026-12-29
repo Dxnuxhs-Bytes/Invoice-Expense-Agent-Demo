@@ -86,9 +86,6 @@ def get_invoices(
                 total_amount=invoice.total_amount,
 
                 original_filename=invoice.original_filename,
-
-                storage_key=invoice.storage_key,
-
                 status=invoice.status,
 
                 extraction_confidence=invoice.extraction_confidence,
@@ -194,7 +191,6 @@ def get_invoice(
         tax_amount=invoice.tax_amount,
         total_amount=invoice.total_amount,
         original_filename=invoice.original_filename,
-        storage_key=invoice.storage_key,
         status=invoice.status,
         extraction_confidence=invoice.extraction_confidence,
         validation_results=invoice.validation_results,
